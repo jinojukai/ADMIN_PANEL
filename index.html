@@ -4,161 +4,274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS ADMIN</title>
+<title>NEXUS ADMIN | Control Center</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080811;color:#f4f2ff;font-family:Arial,sans-serif}
+body{margin:0;background:#090910;color:#f5f2ff;font-family:Inter,Arial,sans-serif}
 button,input{font:inherit}
-button{cursor:pointer;border:0}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#32145c 0,transparent 55%),#080811}
-.panel{width:min(420px,100%);padding:34px;border:1px solid #38245c;border-radius:22px;background:#11101d;box-shadow:0 20px 80px #0009}
-.logo{font-size:30px;font-weight:900;letter-spacing:3px;color:#b68aff}
-.sub{color:#9b96b2;margin:8px 0 28px}
-label{display:block;color:#c8c2dc;font-size:13px;margin:16px 0 7px}
-input{width:100%;padding:13px;border:1px solid #39324e;border-radius:10px;background:#090914;color:white;outline:none}
-input:focus{border-color:#a46aff}
-.primary{width:100%;padding:14px;border-radius:10px;background:linear-gradient(100deg,#7134d9,#a34dff);color:white;font-weight:bold;margin-top:22px}
-#message{color:#ff8b9c;font-size:13px;margin-top:14px}
-#app{display:none;min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:225px;padding:28px 17px;background:#0d0c18;border-right:1px solid #27213b}
-.brand{font-size:25px;font-weight:900;color:#b68aff;letter-spacing:2px;padding:5px 12px 35px}
-.nav{display:block;width:100%;text-align:left;padding:14px;margin:5px 0;border-radius:10px;background:transparent;color:#aaa4c2}
-.nav.active,.nav:hover{background:#29164b;color:white}
-.main{margin-left:225px;padding:28px;max-width:1500px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
-.muted{color:#9690aa}
+button{cursor:pointer}
+.hidden{display:none!important}
+#authScreen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#38205c,transparent 55%),#090910}
+.auth-card{width:min(430px,100%);padding:36px;background:#12111d;border:1px solid #35294b;border-radius:22px;box-shadow:0 25px 90px #0009}
+.logo{font-size:30px;font-weight:900;letter-spacing:4px;color:#bd91ff}
+.tagline{color:#928ba6;font-size:13px;margin:10px 0 30px}
 h1{font-size:27px;margin:0 0 8px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat,.section{background:#11101e;border:1px solid #28213c;border-radius:16px;padding:20px}
-.stat strong{display:block;font-size:30px;color:#bd91ff;margin-top:10px}
-.section{margin-bottom:18px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-.game{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #29233a}
-.game img{width:62px;height:62px;object-fit:cover;border-radius:10px;background:#211a32}
+h2{font-size:19px;margin:0}
+.muted{color:#9690aa;font-size:13px}
+label{display:block;font-size:13px;color:#c9c2d9;margin:18px 0 8px}
+input{width:100%;padding:14px;border:1px solid #383149;border-radius:10px;background:#0b0a13;color:white;outline:none}
+input:focus{border-color:#a879ff}
+.primary{background:linear-gradient(110deg,#7039d0,#a45aff);color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:700}
+.auth-card .primary{width:100%;margin-top:20px}
+.link{display:block;background:none;border:0;color:#bb91ff;margin:19px auto 0;font-size:13px}
+.status{font-size:13px;margin-top:16px;color:#bfa0ff;overflow-wrap:anywhere}
+.error{color:#ff91a7}
+#app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#0e0d17;border-right:1px solid #262137;padding:28px 17px}
+.brand{font-size:25px;font-weight:900;letter-spacing:3px;color:#bd91ff;padding:5px 12px 35px}
+.nav{display:block;width:100%;padding:14px;margin:5px 0;text-align:left;border:0;border-radius:10px;background:transparent;color:#aaa4bd}
+.nav.active,.nav:hover{background:#2a1944;color:white}
+.main{margin-left:230px;padding:32px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat,.section{background:#13121e;border:1px solid #29233a;border-radius:16px;padding:21px}
+.stat strong{display:block;font-size:31px;color:#c19aff;margin-top:12px}
+.section{margin-bottom:20px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.game{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #292337}
+.game img{width:65px;height:65px;object-fit:cover;border-radius:11px;background:#242035}
 .game-info{flex:1;min-width:0}
-.game-info b{display:block;overflow-wrap:anywhere}
-.small{font-size:12px;color:#9992ad;margin-top:6px}
+.game-info b{overflow-wrap:anywhere}
+.small{font-size:12px;color:#9690aa;margin-top:7px}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
-.secondary{padding:9px 12px;border-radius:8px;background:#28203b;color:#e5d8ff}
-.danger{background:#49202e;color:#ffc1ce}
-#appMessage{color:#ff9aaa;margin:10px 0}
-@media(max-width:700px){
- .sidebar{position:static;width:auto;padding:12px;display:flex;align-items:center;gap:8px;overflow:auto}
- .brand{padding:8px;font-size:19px;white-space:nowrap}
- .nav{width:auto;white-space:nowrap;margin:0;padding:10px}
+.secondary{padding:9px 12px;border:0;border-radius:8px;background:#29213c;color:#e6d9ff}
+.danger{background:#482332;color:#ffc1cf}
+.message{font-size:13px;margin:12px 0;color:#c6a8ff;overflow-wrap:anywhere}
+.message.error{color:#ff91a7}
+.empty{padding:25px;text-align:center;color:#9690aa}
+@media(max-width:720px){
+ .sidebar{position:static;width:100%;height:auto;padding:10px;display:flex;align-items:center;gap:5px;overflow-x:auto}
+ .brand{font-size:19px;padding:8px;white-space:nowrap}
+ .nav{width:auto;white-space:nowrap;margin:0;padding:11px}
  .main{margin:0;padding:16px}
  .stats{grid-template-columns:1fr}
- .top{align-items:flex-start}
+ .top{align-items:flex-start;flex-direction:column}
+ .game{flex-wrap:wrap}
 }
 </style>
 </head>
 <body>
 
-<section id="login">
- <div class="panel">
-  <div class="logo">NEXUS ADMIN</div>
-  <p class="sub">Control Center · Secure Login</p>
+<section id="authScreen">
+ <div class="auth-card">
+  <div class="logo">NEXUS</div>
+  <div class="tagline">ADMIN CONTROL CENTER</div>
+
   <form id="loginForm">
+   <h1>Welcome back</h1>
+   <p class="muted">Đăng nhập vào hệ thống quản trị</p>
    <label>Email quản trị</label>
-   <input id="email" type="email" placeholder="admin@example.com" required autocomplete="username">
+   <input id="email" type="email" placeholder="Email của bạn" required autocomplete="username">
    <label>Mật khẩu</label>
-   <input id="password" type="password" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+   <input id="password" type="password" placeholder="Mật khẩu" required autocomplete="current-password">
    <button class="primary" type="submit">ĐĂNG NHẬP</button>
-   <div id="message" role="status"></div>
+   <button class="link" type="button" id="forgotBtn">QUÊN MẬT KHẨU?</button>
+   <div id="loginMessage" class="message" role="status"></div>
+  </form>
+
+  <form id="resetForm" class="hidden">
+   <h1>Đặt mật khẩu mới</h1>
+   <p class="muted">Tạo mật khẩu mới cho tài khoản quản trị.</p>
+   <label>Mật khẩu mới</label>
+   <input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
+   <label>Nhập lại mật khẩu</label>
+   <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+   <button class="primary" type="submit">LƯU MẬT KHẨU MỚI</button>
+   <div id="resetMessage" class="message" role="status"></div>
   </form>
  </div>
 </section>
 
-<section id="app">
+<section id="app" class="hidden">
  <aside class="sidebar">
   <div class="brand">NEXUS</div>
-  <button class="nav active">▦ Dashboard</button>
-  <button class="nav" onclick="document.getElementById('gamesSection').scrollIntoView()">🎮 Quản lý Game</button>
-  <button class="nav" onclick="logout()">↪ Đăng xuất</button>
+  <button class="nav active" id="dashboardNav">▦ Dashboard</button>
+  <button class="nav" id="gamesNav">🎮 Quản lý Game</button>
+  <button class="nav" id="logoutBtn">↪ Đăng xuất</button>
  </aside>
+
  <main class="main">
   <div class="top">
-   <div><h1>Dashboard</h1><div class="muted">Chào mừng đến NEXUS Control Center</div></div>
+   <div>
+    <h1>Dashboard</h1>
+    <div class="muted">NEXUS Game Hub · Control Center</div>
+   </div>
    <div class="muted" id="adminEmail"></div>
   </div>
+
   <div class="stats">
    <div class="stat"><span class="muted">Tổng số game</span><strong id="total">0</strong></div>
-   <div class="stat"><span class="muted">Game đang hoạt động</span><strong id="active">0</strong></div>
-   <div class="stat"><span class="muted">Trạng thái</span><strong style="font-size:20px">ONLINE</strong></div>
+   <div class="stat"><span class="muted">Game hoạt động</span><strong id="active">0</strong></div>
+   <div class="stat"><span class="muted">Hệ thống</span><strong style="font-size:22px">ONLINE</strong></div>
   </div>
+
   <section class="section" id="gamesSection">
    <div class="section-head">
-    <div><h2>Quản lý Game</h2><div class="muted">Dữ liệu từ Supabase</div></div>
-    <button class="primary" style="width:auto;margin:0" onclick="addGame()">+ Thêm game</button>
+    <div>
+     <h2>Quản lý Game</h2>
+     <div class="muted">Quản lý nội dung NEXUS Game Hub</div>
+    </div>
+    <button class="primary" id="addGameBtn">+ Thêm game</button>
    </div>
-   <div id="appMessage"></div>
-   <div id="gamesList" class="muted">Đang tải dữ liệu...</div>
+   <div id="appMessage" class="message"></div>
+   <div id="gamesList"><div class="empty">Đang tải dữ liệu...</div></div>
   </section>
  </main>
 </section>
 
 <script type="module">
-import { createClient } from
+import {createClient} from
 'https://esm.sh/@supabase/supabase-js@2';
 
-const SUPABASE_URL = 'https://axuzfjlrourdbccjdtge.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'DAN_PUBLISHABLE_KEY_VAO_DAY';
+/* CẤU HÌNH SUPABASE */
+const SUPABASE_URL='https://axuzfjlrourdbccjdtge.supabase.co';
+const SUPABASE_KEY='DAN_PUBLISHABLE_KEY_VAO_DAY';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+let recoveryMode=false;
 
-function message(text){
- $('appMessage').textContent = text;
+function showMessage(id,text,isError=false){
+ const el=$(id);
+ el.textContent=text;
+ el.classList.toggle('error',isError);
 }
 
-$('loginForm').addEventListener('submit', async e => {
- e.preventDefault();
- $('message').textContent = 'Đang xác thực...';
+function showLogin(){
+ $('app').classList.add('hidden');
+ $('authScreen').classList.remove('hidden');
+ $('loginForm').classList.remove('hidden');
+ $('resetForm').classList.add('hidden');
+ recoveryMode=false;
+}
 
- const {data,error} = await supabase.auth.signInWithPassword({
+function showReset(){
+ $('app').classList.add('hidden');
+ $('authScreen').classList.remove('hidden');
+ $('loginForm').classList.add('hidden');
+ $('resetForm').classList.remove('hidden');
+ recoveryMode=true;
+}
+
+function showDashboard(email){
+ $('authScreen').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('adminEmail').textContent=email||'Admin';
+ loadGames();
+}
+
+async function verifyAdmin(){
+ const {data,error}=await supabase.rpc('is_nexus_admin');
+ return !error && data===true;
+}
+
+/* ĐĂNG NHẬP */
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ showMessage('loginMessage','Đang kiểm tra tài khoản...');
+
+ const {data,error}=await supabase.auth.signInWithPassword({
   email:$('email').value.trim(),
   password:$('password').value
  });
 
  if(error){
-  $('message').textContent = 'Đăng nhập thất bại. Hãy kiểm tra email và mật khẩu.';
+  showMessage('loginMessage','Email hoặc mật khẩu không đúng.',true);
   return;
  }
 
- const {data:allowed,error:checkError} =
-  await supabase.rpc('is_nexus_admin');
-
- if(checkError || allowed !== true){
+ if(!await verifyAdmin()){
   await supabase.auth.signOut();
-  $('message').textContent = 'Tài khoản không có quyền quản trị.';
+  showMessage('loginMessage','Tài khoản này không có quyền Admin.',true);
   return;
  }
 
  showDashboard(data.user.email);
 });
 
-function showDashboard(email){
- $('login').style.display='none';
- $('app').style.display='block';
- $('adminEmail').textContent=email || 'Admin';
- loadGames();
-}
+/* QUÊN MẬT KHẨU */
+$('forgotBtn').addEventListener('click',async()=>{
+ const email=$('email').value.trim();
 
-async function loadGames(){
- message('');
- $('gamesList').textContent='Đang tải...';
+ if(!email){
+  showMessage('loginMessage','Hãy nhập email trước khi yêu cầu khôi phục.',true);
+  $('email').focus();
+  return;
+ }
 
- const {data,error} = await supabase
-  .from('games')
-  .select('*')
-  .order('created_at',{ascending:false});
+ showMessage('loginMessage','Đang gửi email khôi phục...');
+
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin+window.location.pathname
+ });
 
  if(error){
-  $('gamesList').textContent='Không tải được danh sách game: '+error.message;
+  showMessage('loginMessage','Không gửi được email: '+error.message,true);
+ }else{
+  showMessage('loginMessage','Đã gửi hướng dẫn. Hãy kiểm tra email và thư mục Spam.');
+ }
+});
+
+/* NHẬN LIÊN KẾT KHÔI PHỤC */
+supabase.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  showReset();
+ }
+});
+
+/* LƯU MẬT KHẨU MỚI */
+$('resetForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ const password=$('newPassword').value;
+ const confirm=$('confirmPassword').value;
+
+ if(password.length<8){
+  showMessage('resetMessage','Mật khẩu cần ít nhất 8 ký tự.',true);
+  return;
+ }
+ if(password!==confirm){
+  showMessage('resetMessage','Hai mật khẩu không khớp.',true);
+  return;
+ }
+
+ showMessage('resetMessage','Đang cập nhật mật khẩu...');
+
+ const {error}=await supabase.auth.updateUser({password});
+
+ if(error){
+  showMessage('resetMessage','Không cập nhật được: '+error.message,true);
+  return;
+ }
+
+ await supabase.auth.signOut();
+ $('newPassword').value='';
+ $('confirmPassword').value='';
+ showLogin();
+ showMessage('loginMessage','Đổi mật khẩu thành công. Hãy đăng nhập lại.');
+});
+
+/* TẢI DANH SÁCH GAME */
+async function loadGames(){
+ showMessage('appMessage','');
+ $('gamesList').innerHTML='<div class="empty">Đang tải...</div>';
+
+ const {data,error}=await supabase.from('games')
+  .select('*').order('created_at',{ascending:false});
+
+ if(error){
+  $('gamesList').textContent='Lỗi tải game: '+error.message;
   return;
  }
 
@@ -166,16 +279,20 @@ async function loadGames(){
  $('active').textContent=data.filter(g=>g.is_active).length;
 
  if(!data.length){
-  $('gamesList').textContent='Chưa có game nào. Hãy thêm game đầu tiên!';
+  $('gamesList').innerHTML='<div class="empty">Chưa có game nào.</div>';
   return;
  }
 
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+
  $('gamesList').innerHTML=data.map(g=>`
   <div class="game">
-   <img src="${escapeHTML(g.image_url || '')}" alt=""
+   <img src="${esc(g.image_url||'')}" alt=""
     onerror="this.style.visibility='hidden'">
    <div class="game-info">
-    <b>${escapeHTML(g.name)}</b>
+    <b>${esc(g.name)}</b>
     <div class="small">${g.is_active?'● Đang hoạt động':'○ Đang ẩn'}</div>
    </div>
    <div class="actions">
@@ -188,95 +305,110 @@ async function loadGames(){
   </div>
  `).join('');
 
- $('gamesList').querySelectorAll('[data-edit]').forEach(b=>
-  b.onclick=()=>editGame(Number(b.dataset.edit),data));
-
- $('gamesList').querySelectorAll('[data-toggle]').forEach(b=>
-  b.onclick=()=>toggleGame(Number(b.dataset.toggle),data));
-
- $('gamesList').querySelectorAll('[data-delete]').forEach(b=>
-  b.onclick=()=>deleteGame(Number(b.dataset.delete)));
+ $('gamesList').querySelectorAll('[data-edit]').forEach(b=>{
+  b.onclick=()=>editGame(Number(b.dataset.edit),data);
+ });
+ $('gamesList').querySelectorAll('[data-toggle]').forEach(b=>{
+  b.onclick=()=>toggleGame(Number(b.dataset.toggle),data);
+ });
+ $('gamesList').querySelectorAll('[data-delete]').forEach(b=>{
+  b.onclick=()=>deleteGame(Number(b.dataset.delete));
+ });
 }
 
+/* THÊM GAME */
 async function addGame(){
  const name=prompt('Tên game:');
- if(!name?.trim()) return;
- const description=prompt('Mô tả game:') || '';
- const image_url=prompt('Link ảnh (có thể để trống):') || '';
- const download_url=prompt('Link tải game (có thể để trống):') || '';
- const guide=prompt('Hướng dẫn cài đặt:') || '';
+ if(!name?.trim())return;
+ const description=prompt('Mô tả:')||'';
+ const image_url=prompt('Link ảnh:')||'';
+ const download_url=prompt('Link tải:')||'';
+ const guide=prompt('Hướng dẫn cài đặt:')||'';
 
  const {error}=await supabase.from('games').insert({
   id:Date.now(),name:name.trim(),description,image_url,
   download_url,guide,is_active:true
  });
 
- if(error){message('Thêm game thất bại: '+error.message);return;}
- message('Đã thêm game.');
+ if(error){showMessage('appMessage','Lỗi thêm game: '+error.message,true);return;}
+ showMessage('appMessage','Đã thêm game.');
  loadGames();
 }
 
+/* SỬA GAME */
 async function editGame(id,games){
  const g=games.find(x=>Number(x.id)===id);
  if(!g)return;
 
  const name=prompt('Tên game:',g.name);
  if(name===null)return;
- const description=prompt('Mô tả:',g.description || '');
+ const description=prompt('Mô tả:',g.description||'');
  if(description===null)return;
- const image_url=prompt('Link ảnh:',g.image_url || '');
+ const image_url=prompt('Link ảnh:',g.image_url||'');
  if(image_url===null)return;
- const download_url=prompt('Link tải:',g.download_url || '');
+ const download_url=prompt('Link tải:',g.download_url||'');
  if(download_url===null)return;
- const guide=prompt('Hướng dẫn:',g.guide || '');
+ const guide=prompt('Hướng dẫn:',g.guide||'');
  if(guide===null)return;
 
  const {error}=await supabase.from('games').update({
   name:name.trim(),description,image_url,download_url,guide
  }).eq('id',id);
 
- if(error){message('Cập nhật thất bại: '+error.message);return;}
- message('Đã cập nhật game.');
+ if(error){showMessage('appMessage','Lỗi sửa game: '+error.message,true);return;}
+ showMessage('appMessage','Đã cập nhật game.');
  loadGames();
 }
 
+/* ẨN / HIỆN GAME */
 async function toggleGame(id,games){
  const g=games.find(x=>Number(x.id)===id);
  if(!g)return;
+
  const {error}=await supabase.from('games')
   .update({is_active:!g.is_active}).eq('id',id);
- if(error){message('Không thể thay đổi trạng thái: '+error.message);return;}
+
+ if(error){showMessage('appMessage','Lỗi cập nhật: '+error.message,true);return;}
  loadGames();
 }
 
+/* XÓA GAME */
 async function deleteGame(id){
  if(!confirm('Bạn chắc chắn muốn xóa game này?'))return;
+
  const {error}=await supabase.from('games').delete().eq('id',id);
- if(error){message('Xóa thất bại: '+error.message);return;}
- message('Đã xóa game.');
+
+ if(error){showMessage('appMessage','Lỗi xóa game: '+error.message,true);return;}
+ showMessage('appMessage','Đã xóa game.');
  loadGames();
 }
 
+/* ĐĂNG XUẤT */
 async function logout(){
  await supabase.auth.signOut();
- $('app').style.display='none';
- $('login').style.display='grid';
  $('password').value='';
- $('message').textContent='Bạn đã đăng xuất.';
+ showLogin();
 }
 
-window.addGame=addGame;
-window.editGame=editGame;
-window.toggleGame=toggleGame;
-window.deleteGame=deleteGame;
-window.logout=logout;
+/* NÚT ĐIỀU HƯỚNG */
+$('addGameBtn').addEventListener('click',addGame);
+$('logoutBtn').addEventListener('click',logout);
+$('gamesNav').addEventListener('click',()=>{
+ $('gamesSection').scrollIntoView({behavior:'smooth'});
+});
+$('dashboardNav').addEventListener('click',()=>{
+ window.scrollTo({top:0,behavior:'smooth'});
+});
 
-// Khôi phục phiên đăng nhập nếu vẫn còn hiệu lực
+/* KIỂM TRA PHIÊN CŨ */
 const {data:{session}}=await supabase.auth.getSession();
+
 if(session){
- const {data:allowed}=await supabase.rpc('is_nexus_admin');
- if(allowed===true) showDashboard(session.user.email);
- else await supabase.auth.signOut();
+ if(await verifyAdmin()){
+  showDashboard(session.user.email);
+ }else{
+  await supabase.auth.signOut();
+ }
 }
 </script>
 </body>
