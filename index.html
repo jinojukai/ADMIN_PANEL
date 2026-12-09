@@ -289,8 +289,6 @@ async function loadGames(){
 
  $('gamesList').innerHTML=data.map(g=>`
   <div class="game">
-   <img src="${esc(g.image_url||'')}" alt=""
-    onerror="this.style.visibility='hidden'">
    <div class="game-info">
     <b>${esc(g.name)}</b>
     <div class="small">${g.is_active?'● Đang hoạt động':'○ Đang ẩn'}</div>
@@ -322,13 +320,11 @@ async function addGame(){
  const description=prompt('Mô tả:')||'';
  const categoryRaw=(prompt('Danh mục: action / adventure / other','other')||'other').trim().toLowerCase();
  const category=['action','adventure','other'].includes(categoryRaw)?categoryRaw:'other';
- const image_url=prompt('Link ảnh:')||'';
  const main_url=prompt('Link chính:')||'';
  const backup_url=prompt('Link dự phòng:')||'';
  const download_url=prompt('Link tải game:')||'';
- const guide=prompt('Hướng dẫn cài đặt:')||'';
  const {error}=await supabase.from('games').insert({
-  id:Date.now(),name:name.trim(),description,category,image_url,main_url,backup_url,download_url,guide,is_active:true
+  id:Date.now(),name:name.trim(),description,category,main_url,backup_url,download_url,is_active:true
  });
  if(error){showMessage('appMessage','Lỗi thêm game: '+error.message,true);return;}
  showMessage('appMessage','Đã thêm game.');loadGames();
@@ -341,13 +337,11 @@ async function editGame(id,games){
  const description=prompt('Mô tả:',g.description||'');if(description===null)return;
  const categoryRaw=prompt('Danh mục: action / adventure / other',g.category||'other');if(categoryRaw===null)return;
  const category=['action','adventure','other'].includes(categoryRaw.trim().toLowerCase())?categoryRaw.trim().toLowerCase():'other';
- const image_url=prompt('Link ảnh:',g.image_url||'');if(image_url===null)return;
  const main_url=prompt('Link chính:',g.main_url||'');if(main_url===null)return;
  const backup_url=prompt('Link dự phòng:',g.backup_url||'');if(backup_url===null)return;
  const download_url=prompt('Link tải game:',g.download_url||'');if(download_url===null)return;
- const guide=prompt('Hướng dẫn:',g.guide||'');if(guide===null)return;
  const {error}=await supabase.from('games').update({
-  name:name.trim(),description,category,image_url,main_url,backup_url,download_url,guide
+  name:name.trim(),description,category,main_url,backup_url,download_url
  }).eq('id',id);
  if(error){showMessage('appMessage','Lỗi sửa game: '+error.message,true);return;}
  showMessage('appMessage','Đã cập nhật game.');loadGames();
