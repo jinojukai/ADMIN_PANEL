@@ -318,46 +318,39 @@ async function loadGames(){
 
 /* THÊM GAME */
 async function addGame(){
- const name=prompt('Tên game:');
- if(!name?.trim())return;
+ const name=prompt('Tên game:');if(!name?.trim())return;
  const description=prompt('Mô tả:')||'';
+ const categoryRaw=(prompt('Danh mục: action / adventure / other','other')||'other').trim().toLowerCase();
+ const category=['action','adventure','other'].includes(categoryRaw)?categoryRaw:'other';
  const image_url=prompt('Link ảnh:')||'';
- const download_url=prompt('Link tải:')||'';
+ const main_url=prompt('Link chính:')||'';
+ const backup_url=prompt('Link dự phòng:')||'';
+ const download_url=prompt('Link tải game:')||'';
  const guide=prompt('Hướng dẫn cài đặt:')||'';
-
  const {error}=await supabase.from('games').insert({
-  id:Date.now(),name:name.trim(),description,image_url,
-  download_url,guide,is_active:true
+  id:Date.now(),name:name.trim(),description,category,image_url,main_url,backup_url,download_url,guide,is_active:true
  });
-
  if(error){showMessage('appMessage','Lỗi thêm game: '+error.message,true);return;}
- showMessage('appMessage','Đã thêm game.');
- loadGames();
+ showMessage('appMessage','Đã thêm game.');loadGames();
 }
 
 /* SỬA GAME */
 async function editGame(id,games){
- const g=games.find(x=>Number(x.id)===id);
- if(!g)return;
-
- const name=prompt('Tên game:',g.name);
- if(name===null)return;
- const description=prompt('Mô tả:',g.description||'');
- if(description===null)return;
- const image_url=prompt('Link ảnh:',g.image_url||'');
- if(image_url===null)return;
- const download_url=prompt('Link tải:',g.download_url||'');
- if(download_url===null)return;
- const guide=prompt('Hướng dẫn:',g.guide||'');
- if(guide===null)return;
-
+ const g=games.find(x=>Number(x.id)===id);if(!g)return;
+ const name=prompt('Tên game:',g.name);if(name===null)return;
+ const description=prompt('Mô tả:',g.description||'');if(description===null)return;
+ const categoryRaw=prompt('Danh mục: action / adventure / other',g.category||'other');if(categoryRaw===null)return;
+ const category=['action','adventure','other'].includes(categoryRaw.trim().toLowerCase())?categoryRaw.trim().toLowerCase():'other';
+ const image_url=prompt('Link ảnh:',g.image_url||'');if(image_url===null)return;
+ const main_url=prompt('Link chính:',g.main_url||'');if(main_url===null)return;
+ const backup_url=prompt('Link dự phòng:',g.backup_url||'');if(backup_url===null)return;
+ const download_url=prompt('Link tải game:',g.download_url||'');if(download_url===null)return;
+ const guide=prompt('Hướng dẫn:',g.guide||'');if(guide===null)return;
  const {error}=await supabase.from('games').update({
-  name:name.trim(),description,image_url,download_url,guide
+  name:name.trim(),description,category,image_url,main_url,backup_url,download_url,guide
  }).eq('id',id);
-
  if(error){showMessage('appMessage','Lỗi sửa game: '+error.message,true);return;}
- showMessage('appMessage','Đã cập nhật game.');
- loadGames();
+ showMessage('appMessage','Đã cập nhật game.');loadGames();
 }
 
 /* ẨN / HIỆN GAME */
