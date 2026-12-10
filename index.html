@@ -137,8 +137,6 @@ input:focus{border-color:#a879ff}
       <div><label for="gameCategory">Danh mục</label><select id="gameCategory"><option value="adr">ADR</option><option value="ios">IOS</option><option value="pc">PC</option><option value="other" selected>OTHER</option></select></div>
      </div>
      <label for="gameDescription">Mô tả</label><textarea id="gameDescription" maxlength="2000"></textarea>
-     <label for="gameMainUrl">Link chính</label><input id="gameMainUrl" type="url" placeholder="https://...">
-     <label for="gameBackupUrl">Link dự phòng</label><input id="gameBackupUrl" type="url" placeholder="https://...">
      <label for="gameDownloadUrl">Link tải game</label><input id="gameDownloadUrl" type="url" placeholder="https://...">
      <div class="form-actions"><button class="primary" id="saveGameBtn" type="submit">Lưu game</button><button class="secondary" id="cancelGameBtn" type="button">Hủy</button></div>
      <div id="gameFormMessage" class="message" role="status"></div>
@@ -354,8 +352,6 @@ function openGameForm(game=null){
  $('gameName').value=game?.name||'';
  $('gameDescription').value=game?.description||'';
  $('gameCategory').value=['adr','ios','pc','other'].includes(game?.category)?game.category:'other';
- $('gameMainUrl').value=game?.main_url||'';
- $('gameBackupUrl').value=game?.backup_url||'';
  $('gameDownloadUrl').value=game?.download_url||'';
  showMessage('gameFormMessage','');
  $('gameFormPanel').classList.remove('hidden');
@@ -377,11 +373,9 @@ async function saveGame(e){
   name,
   description:$('gameDescription').value.trim(),
   category:$('gameCategory').value,
-  main_url:$('gameMainUrl').value.trim(),
-  backup_url:$('gameBackupUrl').value.trim(),
   download_url:$('gameDownloadUrl').value.trim()
  };
- for(const key of ['main_url','backup_url','download_url']){
+ for(const key of ['download_url']){
   if(record[key]){
    try{const u=new URL(record[key]);if(!['https:','http:'].includes(u.protocol))throw Error();}
    catch{showMessage('gameFormMessage','Một trong các liên kết không hợp lệ. Hãy kiểm tra lại URL.',true);return;}
