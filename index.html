@@ -33,7 +33,7 @@ input:focus{border-color:#a879ff}
 .nav.active,.nav:hover{background:#2a1944;color:white}
 .main{margin-left:230px;padding:32px;max-width:1500px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
 .stat,.section{background:#13121e;border:1px solid #29233a;border-radius:16px;padding:21px}
 .stat strong{display:block;font-size:31px;color:#c19aff;margin-top:12px}
 .section{margin-bottom:20px}
@@ -115,6 +115,7 @@ input:focus{border-color:#a879ff}
   <div class="stats">
    <div class="stat"><span class="muted">Tổng số game</span><strong id="total">0</strong></div>
    <div class="stat"><span class="muted">Game hoạt động</span><strong id="active">0</strong></div>
+   <div class="stat"><span class="muted">Quảng cáo đang bật</span><strong id="activeAds">—</strong></div>
    <div class="stat"><span class="muted">Hệ thống</span><strong style="font-size:22px">ONLINE</strong></div>
   </div>
 
@@ -124,9 +125,11 @@ input:focus{border-color:#a879ff}
      <h2>Quản lý Game</h2>
      <div class="muted">Quản lý nội dung NEXUS Game Hub</div>
     </div>
-    <button class="primary" id="addGameBtn">+ Thêm game</button>
+    <div class="actions"><button class="secondary" id="refreshBtn">↻ Làm mới</button><button class="primary" id="addGameBtn">+ Thêm game</button></div>
    </div>
    <div id="appMessage" class="message"></div>
+   <label for="gameSearch">Tìm game</label>
+   <input id="gameSearch" type="search" placeholder="Nhập tên game để tìm...">
    <div id="gamesList"><div class="empty">Đang tải dữ liệu...</div></div>
   </section>
  </main>
@@ -266,6 +269,11 @@ $('resetForm').addEventListener('submit',async e=>{
 });
 
 /* TẢI DANH SÁCH GAME */
+async function loadDashboardMetrics(){
+ const {data,error}=await supabase.from("nexus_ads").select("id,is_active");
+ $("activeAds").textContent=error?"—":(data||[]).filter(ad=>ad.is_active).length;
+}
+
 async function loadGames(){
  showMessage('appMessage','');
  $('gamesList').innerHTML='<div class="empty">Đang tải...</div>';
@@ -278,6 +286,7 @@ async function loadGames(){
   return;
  }
 
+ loadDashboardMetrics();
  $('total').textContent=data.length;
  $('active').textContent=data.filter(g=>g.is_active).length;
 
@@ -306,6 +315,10 @@ async function loadGames(){
   </div>
  `).join('');
 
+ const search=$('gameSearch').value.trim().toLowerCase();
+ if(search){
+  $('gamesList').querySelectorAll('.game').forEach(row=>{row.classList.toggle('hidden',!row.textContent.toLowerCase().includes(search));});
+ }
  $('gamesList').querySelectorAll('[data-edit]').forEach(b=>{
   b.onclick=()=>editGame(Number(b.dataset.edit),data);
  });
@@ -382,6 +395,8 @@ async function logout(){
 
 /* NÚT ĐIỀU HƯỚNG */
 $('addGameBtn').addEventListener('click',addGame);
+$('refreshBtn').addEventListener('click',loadGames);
+$('gameSearch').addEventListener('input',()=>{const q=$('gameSearch').value.trim().toLowerCase();$('gamesList').querySelectorAll('.game').forEach(row=>row.classList.toggle('hidden',!row.textContent.toLowerCase().includes(q)));});
 $('logoutBtn').addEventListener('click',logout);
 $('gamesNav').addEventListener('click',()=>{
  $('gamesSection').scrollIntoView({behavior:'smooth'});
