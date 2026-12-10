@@ -49,6 +49,7 @@ input:focus{border-color:#a879ff}
 .message{font-size:13px;margin:12px 0;color:#c6a8ff;overflow-wrap:anywhere}
 .message.error{color:#ff91a7}
 .empty{padding:25px;text-align:center;color:#9690aa}
+.game-form{background:#0e0d18;border:1px solid #493568;border-radius:12px;padding:18px;margin:16px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.game-form label{margin:12px 0 7px}.game-form input,.game-form textarea,.game-form select{width:100%;padding:12px;border:1px solid #383149;border-radius:9px;background:#0b0a13;color:white;font:inherit}.game-form textarea{min-height:90px;resize:vertical}.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}@media(max-width:720px){.form-grid{grid-template-columns:1fr}}
 @media(max-width:720px){
  .sidebar{position:static;width:100%;height:auto;padding:10px;display:flex;align-items:center;gap:5px;overflow-x:auto}
  .brand{font-size:19px;padding:8px;white-space:nowrap}
@@ -128,6 +129,21 @@ input:focus{border-color:#a879ff}
     <div class="actions"><button class="secondary" id="refreshBtn">↻ Làm mới</button><button class="primary" id="addGameBtn">+ Thêm game</button></div>
    </div>
    <div id="appMessage" class="message"></div>
+   <section id="gameFormPanel" class="game-form hidden">
+    <h2 id="gameFormTitle">Thêm game</h2>
+    <form id="gameForm">
+     <div class="form-grid">
+      <div><label for="gameName">Tên game *</label><input id="gameName" maxlength="160" required></div>
+      <div><label for="gameCategory">Danh mục</label><select id="gameCategory"><option value="adr">ADR</option><option value="ios">IOS</option><option value="pc">PC</option><option value="other" selected>OTHER</option></select></div>
+     </div>
+     <label for="gameDescription">Mô tả</label><textarea id="gameDescription" maxlength="2000"></textarea>
+     <label for="gameMainUrl">Link chính</label><input id="gameMainUrl" type="url" placeholder="https://...">
+     <label for="gameBackupUrl">Link dự phòng</label><input id="gameBackupUrl" type="url" placeholder="https://...">
+     <label for="gameDownloadUrl">Link tải game</label><input id="gameDownloadUrl" type="url" placeholder="https://...">
+     <div class="form-actions"><button class="primary" id="saveGameBtn" type="submit">Lưu game</button><button class="secondary" id="cancelGameBtn" type="button">Hủy</button></div>
+     <div id="gameFormMessage" class="message" role="status"></div>
+    </form>
+   </section>
    <label for="gameSearch">Tìm game</label>
    <input id="gameSearch" type="search" placeholder="Nhập tên game để tìm...">
    <div id="gamesList"><div class="empty">Đang tải dữ liệu...</div></div>
@@ -330,37 +346,61 @@ async function loadGames(){
  });
 }
 
-/* THÊM GAME */
-async function addGame(){
- const name=prompt('Tên game:');if(!name?.trim())return;
- const description=prompt('Mô tả:')||'';
- const categoryRaw=(prompt('Danh mục: ADR / IOS / PC / OTHER','other')||'other').trim().toLowerCase();
- const category=['adr','ios','pc','other'].includes(categoryRaw)?categoryRaw:'other';
- const main_url=prompt('Link chính:')||'';
- const backup_url=prompt('Link dự phòng:')||'';
- const download_url=prompt('Link tải game:')||'';
- const {error}=await supabase.from('games').insert({
-  id:Date.now(),name:name.trim(),description,category,main_url,backup_url,download_url,is_active:true
- });
- if(error){showMessage('appMessage','Lỗi thêm game: '+error.message,true);return;}
- showMessage('appMessage','Đã thêm game.');loadGames();
+/* FORM THÊM / SỬA GAME */
+let editingGameId=null;
+function openGameForm(game=null){
+ editingGameId=game?game.id:null;
+ $('gameFormTitle').textContent=game?'Sửa thông tin game':'Thêm game mới';
+ $('gameName').value=game?.name||'';
+ $('gameDescription').value=game?.description||'';
+ $('gameCategory').value=['adr','ios','pc','other'].includes(game?.category)?game.category:'other';
+ $('gameMainUrl').value=game?.main_url||'';
+ $('gameBackupUrl').value=game?.backup_url||'';
+ $('gameDownloadUrl').value=game?.download_url||'';
+ showMessage('gameFormMessage','');
+ $('gameFormPanel').classList.remove('hidden');
+ $('gameName').focus();
+ $('gameFormPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
-
-/* SỬA GAME */
-async function editGame(id,games){
- const g=games.find(x=>Number(x.id)===id);if(!g)return;
- const name=prompt('Tên game:',g.name);if(name===null)return;
- const description=prompt('Mô tả:',g.description||'');if(description===null)return;
- const categoryRaw=prompt('Danh mục: ADR / IOS / PC / OTHER',g.category||'other');if(categoryRaw===null)return;
- const category=['adr','ios','pc','other'].includes(categoryRaw.trim().toLowerCase())?categoryRaw.trim().toLowerCase():'other';
- const main_url=prompt('Link chính:',g.main_url||'');if(main_url===null)return;
- const backup_url=prompt('Link dự phòng:',g.backup_url||'');if(backup_url===null)return;
- const download_url=prompt('Link tải game:',g.download_url||'');if(download_url===null)return;
- const {error}=await supabase.from('games').update({
-  name:name.trim(),description,category,main_url,backup_url,download_url
- }).eq('id',id);
- if(error){showMessage('appMessage','Lỗi sửa game: '+error.message,true);return;}
- showMessage('appMessage','Đã cập nhật game.');loadGames();
+function closeGameForm(){
+ $('gameForm').reset();
+ editingGameId=null;
+ $('gameCategory').value='other';
+ $('gameFormPanel').classList.add('hidden');
+ showMessage('gameFormMessage','');
+}
+async function saveGame(e){
+ e.preventDefault();
+ const name=$('gameName').value.trim();
+ if(!name){showMessage('gameFormMessage','Vui lòng nhập tên game.',true);return;}
+ const record={
+  name,
+  description:$('gameDescription').value.trim(),
+  category:$('gameCategory').value,
+  main_url:$('gameMainUrl').value.trim(),
+  backup_url:$('gameBackupUrl').value.trim(),
+  download_url:$('gameDownloadUrl').value.trim()
+ };
+ for(const key of ['main_url','backup_url','download_url']){
+  if(record[key]){
+   try{const u=new URL(record[key]);if(!['https:','http:'].includes(u.protocol))throw Error();}
+   catch{showMessage('gameFormMessage','Một trong các liên kết không hợp lệ. Hãy kiểm tra lại URL.',true);return;}
+  }
+ }
+ $('saveGameBtn').disabled=true;
+ showMessage('gameFormMessage','Đang lưu...');
+ const result=editingGameId
+  ?await supabase.from('games').update(record).eq('id',editingGameId)
+  :await supabase.from('games').insert({...record,id:Date.now(),is_active:true});
+ $('saveGameBtn').disabled=false;
+ if(result.error){showMessage('gameFormMessage','Lưu không thành công: '+result.error.message,true);return;}
+ showMessage('appMessage',editingGameId?'Đã cập nhật game.':'Đã thêm game.');
+ closeGameForm();
+ await loadGames();
+}
+function editGame(id,games){
+ const game=games.find(x=>Number(x.id)===id);
+ if(game)openGameForm(game);
 }
 
 /* ẨN / HIỆN GAME */
@@ -394,7 +434,9 @@ async function logout(){
 }
 
 /* NÚT ĐIỀU HƯỚNG */
-$('addGameBtn').addEventListener('click',addGame);
+$('addGameBtn').addEventListener('click',()=>openGameForm());
+$('gameForm').addEventListener('submit',saveGame);
+$('cancelGameBtn').addEventListener('click',closeGameForm);
 $('refreshBtn').addEventListener('click',loadGames);
 $('gameSearch').addEventListener('input',()=>{const q=$('gameSearch').value.trim().toLowerCase();$('gamesList').querySelectorAll('.game').forEach(row=>row.classList.toggle('hidden',!row.textContent.toLowerCase().includes(q)));});
 $('logoutBtn').addEventListener('click',logout);
