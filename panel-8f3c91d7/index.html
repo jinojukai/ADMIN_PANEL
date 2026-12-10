@@ -96,9 +96,9 @@ input:focus{border-color:#a879ff}
 <section id="app" class="hidden">
  <aside class="sidebar">
   <div class="brand">NEXUS</div>
-  <a class="nav" href="./access.html" style="text-decoration:none">🔐 Mã truy cập</a>
-  <a class="nav" href="./ads.html" style="text-decoration:none">▧ Quảng cáo</a>
-  <a class="nav" href="./earnings.html" style="text-decoration:none">◈ Doanh thu</a>
+  <a class="nav" href="../access.html" style="text-decoration:none">🔐 Mã truy cập</a>
+  <a class="nav" href="../ads.html" style="text-decoration:none">▧ Quảng cáo</a>
+  <a class="nav" href="../earnings.html" style="text-decoration:none">◈ Doanh thu</a>
   <button class="nav active" id="dashboardNav">▦ Dashboard</button>
   <button class="nav" id="gamesNav">🎮 Quản lý Game</button>
   <button class="nav" id="logoutBtn">↪ Đăng xuất</button>
@@ -137,7 +137,7 @@ input:focus{border-color:#a879ff}
       <div><label for="gameCategory">Danh mục</label><select id="gameCategory"><option value="adr">ADR</option><option value="ios">IOS</option><option value="pc">PC</option><option value="other" selected>OTHER</option></select></div>
      </div>
      <label for="gameDescription">Mô tả</label><textarea id="gameDescription" maxlength="2000"></textarea>
-     <label for="gameDownloadUrl">Link tải game</label><input id="gameDownloadUrl" type="url" placeholder="https://...">
+     <label for="gameDownloadUrl">URL tải game (HTTPS)</label><input id="gameDownloadUrl" type="url" placeholder="https://example.com/game-download"><div class="muted">Nhập URL rồi lưu. Người chơi bấm nút tải sẽ được chuyển thẳng đến địa chỉ này.</div>
      <div class="form-actions"><button class="primary" id="saveGameBtn" type="submit">Lưu game</button><button class="secondary" id="cancelGameBtn" type="button">Hủy</button></div>
      <div id="gameFormMessage" class="message" role="status"></div>
     </form>
@@ -377,8 +377,8 @@ async function saveGame(e){
  };
  for(const key of ['download_url']){
   if(record[key]){
-   try{const u=new URL(record[key]);if(!['https:','http:'].includes(u.protocol))throw Error();}
-   catch{showMessage('gameFormMessage','Một trong các liên kết không hợp lệ. Hãy kiểm tra lại URL.',true);return;}
+   try{const u=new URL(record[key]);if(u.protocol!=='https:')throw Error();}
+   catch{showMessage('gameFormMessage','URL tải không hợp lệ. Hãy nhập một địa chỉ HTTPS hợp lệ.',true);return;}
   }
  }
  $('saveGameBtn').disabled=true;
